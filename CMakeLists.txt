@@ -78,4 +78,8 @@ if(HAKONIWA_DRONE_CONTROL_ADAPTER_BUILD_TESTS)
     add_executable(flight_phase_contract_test test/flight_phase_contract.cpp)
     target_link_libraries(flight_phase_contract_test PRIVATE hakoniwa_drone_control_adapter)
     add_test(NAME flight_phase_contract COMMAND flight_phase_contract_test)
+
+    add_executable(flight_supervisor_contract_test test/flight_supervisor_contract.cpp)
+    target_link_libraries(flight_supervisor_contract_test PRIVATE hakoniwa_drone_control_adapter)
+    add_test(NAME flight_supervisor_contract COMMAND flight_supervisor_contract_test)
 endif()

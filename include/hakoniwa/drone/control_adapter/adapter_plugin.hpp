@@ -8,6 +8,7 @@
 #include "hakoniwa/drone/control_adapter/attitude_control_backend.hpp"
 #include "hakoniwa/drone/control_adapter/control_allocation_backend.hpp"
 #include "hakoniwa/drone/control_adapter/ekf_adapter.hpp"
+#include "hakoniwa/drone/control_adapter/flight_supervisor.hpp"
 #include "hakoniwa/drone/control_adapter/horizontal_position_control_backend.hpp"
 #include "hakoniwa/drone/control_adapter/position_control_3d_backend.hpp"
 #include "hakoniwa/drone/control_adapter/rate_control_backend.hpp"
@@ -36,25 +37,25 @@ inline constexpr std::uint32_t kPluginAbiVersion = 1;
 /// Layout revision of the interface headers. Bumped with every change that
 /// alters an interface or a struct the interfaces pass (a host and a plugin
 /// built from different revisions must not exchange objects).
-/// The flight-phase field is part of this revision's standard interface.
+/// The flight-phase field and the flight supervisor are part of this revision's standard interface.
 /// The sensor model v2 switch adds the barometer pressure and temperature to EkfBaroInput.
 /// The gyro sample input switch adds the gyro samples and rotor speeds to RateControlInput.
 #if defined(HAKO_ENABLE_GOTO_SPEED_LIMIT) && defined(HAKO_ENABLE_SENSOR_MODEL_V2) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-inline constexpr const char* kInterfaceRevision = "2026-10-31.1-flight-phase-goto-speed-baro-pressure-gyro-samples";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-goto-speed-baro-pressure-gyro-samples";
 #elif defined(HAKO_ENABLE_GOTO_SPEED_LIMIT) && defined(HAKO_ENABLE_SENSOR_MODEL_V2)
-inline constexpr const char* kInterfaceRevision = "2026-10-31.1-flight-phase-goto-speed-baro-pressure";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-goto-speed-baro-pressure";
 #elif defined(HAKO_ENABLE_GOTO_SPEED_LIMIT) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-inline constexpr const char* kInterfaceRevision = "2026-10-22.1-flight-phase-goto-speed-gyro-samples";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-goto-speed-gyro-samples";
 #elif defined(HAKO_ENABLE_GOTO_SPEED_LIMIT)
-inline constexpr const char* kInterfaceRevision = "2026-10-22.1-flight-phase-goto-speed";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-goto-speed";
 #elif defined(HAKO_ENABLE_SENSOR_MODEL_V2) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-inline constexpr const char* kInterfaceRevision = "2026-10-31.1-flight-phase-baro-pressure-gyro-samples";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-baro-pressure-gyro-samples";
 #elif defined(HAKO_ENABLE_SENSOR_MODEL_V2)
-inline constexpr const char* kInterfaceRevision = "2026-10-31.1-flight-phase-baro-pressure";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-baro-pressure";
 #elif defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-inline constexpr const char* kInterfaceRevision = "2026-10-11.1-flight-phase-gyro-samples";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-gyro-samples";
 #else
-inline constexpr const char* kInterfaceRevision = "2026-10-11.1-flight-phase";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor";
 #endif
 
 enum class BackendKind : std::uint32_t {
@@ -66,6 +67,7 @@ enum class BackendKind : std::uint32_t {
     ControlAllocation = 6,         // IControlAllocationBackend
     AllocationFeedbackPolicy = 7,  // IAllocationFeedbackPolicy
     Ekf = 8,                       // IEkfAdapter
+    FlightSupervisor = 9,          // IFlightSupervisor (takes the EKF's own values through the context)
 };
 
 struct ControlAdapterPluginV1 {

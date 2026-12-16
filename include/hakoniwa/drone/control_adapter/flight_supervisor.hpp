@@ -1,7 +1,10 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <cstdint>
 
+#include "hakoniwa/drone/control_adapter/control_allocation_backend.hpp"
 #include "hakoniwa/drone/control_adapter/ekf_adapter.hpp"
 
 namespace hakoniwa::drone::control_adapter {
@@ -34,6 +37,18 @@ enum class FlightModeReason : std::uint8_t {
     Other = 255,
 };
 
+struct FlightSupervisorMotorState {
+    double current_a{0.0};
+    bool current_valid{false};
+    double speed_rad_s{0.0};
+    double voltage_v{0.0};
+    bool voltage_valid{false};
+
+    // The previous control step's normalized thrust command [0, 1], before
+    // conversion to the plant input or any simulated motor fault. Initially zero.
+    double command{0.0};
+};
+
 struct FlightSupervisorInput {
     // Simulation time. It never goes back between two resets.
     std::uint64_t time_usec{0};
@@ -46,6 +61,11 @@ struct FlightSupervisorInput {
 
     // The estimate after the EKF update of this step, also when its position is not valid.
     EkfEstimatedState estimate{};
+
+    // Raw motor telemetry in control allocation order. Zero count when there
+    // are no allocated motors. The supervisor owns all thresholds and timing.
+    std::size_t motor_count{0};
+    std::array<FlightSupervisorMotorState, kMaxActuatorCount> motors{};
 };
 
 struct FlightSupervisorOutput {

@@ -85,6 +85,12 @@ int main()
     expect(defaults.requested_mode == RequestedFlightMode::Automatic, "requested_mode must default to Automatic");
     expect(defaults.manual_control_available, "manual control must default to available");
     expect(!defaults.armed && !defaults.in_air, "the vehicle must default to disarmed on the ground");
+    expect(defaults.motor_count == 0 && defaults.motors.size() == kMaxActuatorCount,
+           "motor telemetry must default to an empty set with actuator capacity");
+    for (const auto& motor : defaults.motors) {
+        expect(!motor.current_valid && !motor.voltage_valid && motor.command == 0.0,
+               "a default motor must start with no telemetry and zero command");
+    }
 
     std::unique_ptr<IFlightSupervisor> supervisor = std::make_unique<ExampleSupervisor>();
     FlightSupervisorInput input{};

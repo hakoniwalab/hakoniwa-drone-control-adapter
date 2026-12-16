@@ -23,22 +23,22 @@ int main()
         return EXIT_FAILURE;
     }
 #if defined(HAKO_ENABLE_SENSOR_MODEL_V2) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-    constexpr std::string_view expected_revision = "2026-12-16.1-flight-phase-supervisor-goto-speed-baro-pressure-gyro-samples";
+    constexpr std::string_view expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-goto-speed-baro-pressure-gyro-samples";
 #elif defined(HAKO_ENABLE_SENSOR_MODEL_V2)
-    constexpr std::string_view expected_revision = "2026-12-16.1-flight-phase-supervisor-goto-speed-baro-pressure";
+    constexpr std::string_view expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-goto-speed-baro-pressure";
 #elif defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-    constexpr std::string_view expected_revision = "2026-12-16.1-flight-phase-supervisor-goto-speed-gyro-samples";
+    constexpr std::string_view expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-goto-speed-gyro-samples";
 #else
-    constexpr std::string_view expected_revision = "2026-12-16.1-flight-phase-supervisor-goto-speed";
+    constexpr std::string_view expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-goto-speed";
 #endif
 #elif defined(HAKO_ENABLE_SENSOR_MODEL_V2) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-    constexpr std::string_view expected_revision = "2026-12-16.1-flight-phase-supervisor-baro-pressure-gyro-samples";
+    constexpr std::string_view expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-baro-pressure-gyro-samples";
 #elif defined(HAKO_ENABLE_SENSOR_MODEL_V2)
-    constexpr std::string_view expected_revision = "2026-12-16.1-flight-phase-supervisor-baro-pressure";
+    constexpr std::string_view expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-baro-pressure";
 #elif defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-    constexpr std::string_view expected_revision = "2026-12-16.1-flight-phase-supervisor-gyro-samples";
+    constexpr std::string_view expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-gyro-samples";
 #else
-    constexpr std::string_view expected_revision = "2026-12-16.1-flight-phase-supervisor";
+    constexpr std::string_view expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range";
 #endif
     if (std::string_view{plugin::kInterfaceRevision} != expected_revision) {
         std::cerr << "flight-phase build has the wrong interface revision\n";

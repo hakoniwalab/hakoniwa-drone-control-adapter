@@ -41,21 +41,21 @@ inline constexpr std::uint32_t kPluginAbiVersion = 1;
 /// The sensor model v2 switch adds the barometer pressure and temperature to EkfBaroInput.
 /// The gyro sample input switch adds the gyro samples and rotor speeds to RateControlInput.
 #if defined(HAKO_ENABLE_GOTO_SPEED_LIMIT) && defined(HAKO_ENABLE_SENSOR_MODEL_V2) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-goto-speed-baro-pressure-gyro-samples";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-goto-speed-baro-pressure-gyro-samples";
 #elif defined(HAKO_ENABLE_GOTO_SPEED_LIMIT) && defined(HAKO_ENABLE_SENSOR_MODEL_V2)
-inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-goto-speed-baro-pressure";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-goto-speed-baro-pressure";
 #elif defined(HAKO_ENABLE_GOTO_SPEED_LIMIT) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-goto-speed-gyro-samples";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-goto-speed-gyro-samples";
 #elif defined(HAKO_ENABLE_GOTO_SPEED_LIMIT)
-inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-goto-speed";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-goto-speed";
 #elif defined(HAKO_ENABLE_SENSOR_MODEL_V2) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-baro-pressure-gyro-samples";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-baro-pressure-gyro-samples";
 #elif defined(HAKO_ENABLE_SENSOR_MODEL_V2)
-inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-baro-pressure";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-baro-pressure";
 #elif defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor-gyro-samples";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-gyro-samples";
 #else
-inline constexpr const char* kInterfaceRevision = "2026-12-16.1-flight-phase-supervisor";
+inline constexpr const char* kInterfaceRevision = "2026-12-16.3-flight-phase-supervisor-motor-state-range";
 #endif
 
 enum class BackendKind : std::uint32_t {

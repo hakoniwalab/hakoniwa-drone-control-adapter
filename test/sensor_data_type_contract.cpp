@@ -57,6 +57,9 @@ int main()
     static_assert(std::is_same_v<decltype(EkfRangeInput::min_distance_m), double>);
     static_assert(std::is_same_v<decltype(EkfRangeInput::max_distance_m), double>);
     static_assert(EkfRangeInput{}.quality_percent == -1);
+    static_assert(std::is_same_v<decltype(EkfAdapterConfig::Px4EkfParams::ekf2_min_rng),
+                                 std::optional<double>>);
+    static_assert(!EkfAdapterConfig{}.px4_params.ekf2_min_rng.has_value());
     if (!has_unsupported_range_defaults()) {
         std::cerr << "An EKF without range support must report it and reject range input\n";
         return EXIT_FAILURE;
@@ -75,21 +78,21 @@ int main()
         return EXIT_FAILURE;
     }
 #if defined(HAKO_ENABLE_GOTO_SPEED_LIMIT) && defined(HAKO_ENABLE_SENSOR_MODEL_V2) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-    constexpr const char* expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-goto-speed-baro-pressure-gyro-samples";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-goto-speed-baro-pressure-gyro-samples";
 #elif defined(HAKO_ENABLE_GOTO_SPEED_LIMIT) && defined(HAKO_ENABLE_SENSOR_MODEL_V2)
-    constexpr const char* expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-goto-speed-baro-pressure";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-goto-speed-baro-pressure";
 #elif defined(HAKO_ENABLE_GOTO_SPEED_LIMIT) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-    constexpr const char* expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-goto-speed-gyro-samples";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-goto-speed-gyro-samples";
 #elif defined(HAKO_ENABLE_GOTO_SPEED_LIMIT)
-    constexpr const char* expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-goto-speed";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-goto-speed";
 #elif defined(HAKO_ENABLE_SENSOR_MODEL_V2) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-    constexpr const char* expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-baro-pressure-gyro-samples";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-baro-pressure-gyro-samples";
 #elif defined(HAKO_ENABLE_SENSOR_MODEL_V2)
-    constexpr const char* expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-baro-pressure";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-baro-pressure";
 #elif defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-    constexpr const char* expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range-gyro-samples";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-gyro-samples";
 #else
-    constexpr const char* expected_revision = "2026-12-16.3-flight-phase-supervisor-motor-state-range";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min";
 #endif
     if (std::string(plugin::kInterfaceRevision) != expected_revision) {
         std::cerr << "sensor data type names must not change the interface revision\n";

@@ -110,6 +110,7 @@ struct EkfAdapterConfig {
         std::optional<double> ekf2_rng_pos_y{};
         std::optional<double> ekf2_rng_pos_z{};
         std::optional<double> ekf2_rng_fog{};
+        std::optional<double> ekf2_min_rng{};
     };
 
     double mag_declination_deg{0.0};

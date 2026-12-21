@@ -151,6 +151,10 @@ struct EkfEstimatedState {
     double vertical_position_innovation_test_ratio{0.0};
 
     std::optional<bool> range_hgt_fused{};  // Present when the backend reports range height aiding.
+
+    // Present when the backend reports the EKF2 fault flags.
+    std::optional<bool> bad_acc_clipping{};
+    std::optional<bool> bad_acc_vertical{};
 };
 
 /**

@@ -174,7 +174,9 @@ Key design points:
 Current contract note:
 
 - the plugin ABI version is 2, reflecting the added `EkfImuInput::accel_clipping`
-  member. Hosts and plugins must be rebuilt against the same interface headers.
+  member and the optional `EkfEstimatedState::bad_acc_clipping` and
+  `EkfEstimatedState::bad_acc_vertical` members. Hosts and plugins must be rebuilt
+  against the same interface headers.
 
 - the altitude interface now carries both a simple local vertical state and
   the additional attitude/body-velocity context needed by the current

@@ -36,7 +36,8 @@ inline constexpr std::uint32_t kPluginAbiVersion = 2;
 
 /// Layout revision of the interface headers within the plugin ABI version.
 /// A host and a plugin must agree on both the ABI version and interface revision.
-/// ABI version 2 adds accelerometer clipping marks to EkfImuInput.
+/// ABI version 2 adds accelerometer clipping marks to EkfImuInput and
+/// the optional accelerometer fault flags to EkfEstimatedState.
 /// The flight-phase field and the flight supervisor are part of this revision's standard interface.
 /// The sensor model v2 switch adds the barometer pressure and temperature to EkfBaroInput.
 /// The gyro sample input switch adds the gyro samples and rotor speeds to RateControlInput.

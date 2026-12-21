@@ -34,6 +34,7 @@ enum class FlightModeReason : std::uint8_t {
     ManualControlLost = 3,     // the pilot's control signal is lost
     ExcessiveTilt = 4,
     MotorFailure = 5,
+    ImbalancedPropeller = 6,    // detected from accelerometer vibration
     Other = 255,
 };
 
@@ -47,6 +48,15 @@ struct FlightSupervisorMotorState {
     // The previous control step's normalized thrust command [0, 1], before
     // conversion to the plant input or any simulated motor fault. Initially zero.
     double command{0.0};
+};
+
+// One unaveraged accelerometer sample in body FRD, in m/s^2 including gravity.
+struct FlightSupervisorAccelSample {
+    std::uint64_t time_usec{0};
+    double x{0.0};
+    double y{0.0};
+    double z{0.0};
+    std::array<bool, 3> clipped{};  // same axes as EkfImuInput::accel_clipping
 };
 
 struct FlightSupervisorInput {
@@ -66,6 +76,10 @@ struct FlightSupervisorInput {
     // are no allocated motors. The supervisor owns all thresholds and timing.
     std::size_t motor_count{0};
     std::array<FlightSupervisorMotorState, kMaxActuatorCount> motors{};
+
+    // New samples since the previous call, oldest first; valid only during update().
+    const FlightSupervisorAccelSample* accel_samples{nullptr};
+    std::size_t accel_sample_count{0};
 };
 
 struct FlightSupervisorOutput {

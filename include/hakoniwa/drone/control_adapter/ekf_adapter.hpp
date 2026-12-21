@@ -17,6 +17,9 @@ struct EkfImuInput {
     double xgyro_rad_s{0.0};
     double ygyro_rad_s{0.0};
     double zgyro_rad_s{0.0};
+
+    // Sensor axes x, y, z: any accelerometer sample clipped since the previous IMU push.
+    std::array<bool, 3> accel_clipping{};
 };
 
 struct EkfMagInput {

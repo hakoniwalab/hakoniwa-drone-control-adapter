@@ -32,11 +32,11 @@
 namespace hakoniwa::drone::control_adapter::plugin {
 
 /// Version of ControlAdapterPluginV1. A host rejects a table of another version.
-inline constexpr std::uint32_t kPluginAbiVersion = 1;
+inline constexpr std::uint32_t kPluginAbiVersion = 2;
 
-/// Layout revision of the interface headers. Bumped with every change that
-/// alters an interface or a struct the interfaces pass (a host and a plugin
-/// built from different revisions must not exchange objects).
+/// Layout revision of the interface headers within the plugin ABI version.
+/// A host and a plugin must agree on both the ABI version and interface revision.
+/// ABI version 2 adds accelerometer clipping marks to EkfImuInput.
 /// The flight-phase field and the flight supervisor are part of this revision's standard interface.
 /// The sensor model v2 switch adds the barometer pressure and temperature to EkfBaroInput.
 /// The gyro sample input switch adds the gyro samples and rotor speeds to RateControlInput.
@@ -75,7 +75,7 @@ struct ControlAdapterPluginV1 {
     std::uint32_t abi_version;
     /// kInterfaceRevision of the headers the plugin was built with.
     const char* interface_revision;
-    /// Short adapter name, e.g. "ardupilot" (logs and contract reports).
+    /// Short adapter name (logs and contract reports).
     const char* adapter_id;
 
     /// Reads the adapter's own configuration file and returns its state; every

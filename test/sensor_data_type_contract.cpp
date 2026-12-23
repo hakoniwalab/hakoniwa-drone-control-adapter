@@ -5,10 +5,45 @@
 
 #include <cstdlib>
 #include <iostream>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
 
 using namespace hakoniwa::drone::control_adapter;
+
+namespace {
+
+class EkfWithoutRange final : public IEkfAdapter {
+public:
+    void reset() override {}
+    void set_config(const EkfAdapterConfig&) override {}
+    void set_armed_status(bool) override {}
+    void set_in_air_status(bool) override {}
+    void set_vehicle_at_rest(bool) override {}
+    void push_imu(const EkfImuInput&, double) override {}
+    void push_mag(const EkfMagInput&) override {}
+    void push_baro(const EkfBaroInput&) override {}
+    void push_gps(const EkfHilGpsInput&) override {}
+    void update() override {}
+    EkfEstimatedState get_estimated_state() const override { return {}; }
+};
+
+bool has_unsupported_range_defaults()
+{
+    EkfWithoutRange backend;
+    IEkfAdapter& adapter = backend;
+    if (adapter.supports_range()) {
+        return false;
+    }
+    try {
+        adapter.push_range({100000, 3.0, 100, 0.1, 10.0});
+    } catch (const std::logic_error& error) {
+        return std::string(error.what()).find("range") != std::string::npos;
+    }
+    return false;
+}
+
+}  // namespace
 
 int main()
 {
@@ -16,6 +51,19 @@ int main()
     static_assert(std::is_same_v<decltype(EkfImuInput::xgyro_rad_s), double>);
     static_assert(std::is_same_v<decltype(EkfHilGpsInput::lat_deg), double>);
     static_assert(std::is_same_v<decltype(EkfHilGpsInput::vn_mps), double>);
+    static_assert(std::is_same_v<decltype(EkfRangeInput::time_usec), std::uint64_t>);
+    static_assert(std::is_same_v<decltype(EkfRangeInput::distance_m), double>);
+    static_assert(std::is_same_v<decltype(EkfRangeInput::quality_percent), int>);
+    static_assert(std::is_same_v<decltype(EkfRangeInput::min_distance_m), double>);
+    static_assert(std::is_same_v<decltype(EkfRangeInput::max_distance_m), double>);
+    static_assert(EkfRangeInput{}.quality_percent == -1);
+    static_assert(std::is_same_v<decltype(EkfAdapterConfig::Px4EkfParams::ekf2_min_rng),
+                                 std::optional<double>>);
+    static_assert(!EkfAdapterConfig{}.px4_params.ekf2_min_rng.has_value());
+    if (!has_unsupported_range_defaults()) {
+        std::cerr << "An EKF without range support must report it and reject range input\n";
+        return EXIT_FAILURE;
+    }
     static_assert(std::is_same_v<decltype(RateControlInput::rate), AngularRateState>);
 #ifdef HAKO_ENABLE_GYRO_SAMPLE_INPUT
     static_assert(std::is_same_v<decltype(GyroSample::time_usec), std::uint64_t>);
@@ -30,21 +78,21 @@ int main()
         return EXIT_FAILURE;
     }
 #if defined(HAKO_ENABLE_GOTO_SPEED_LIMIT) && defined(HAKO_ENABLE_SENSOR_MODEL_V2) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-    constexpr const char* expected_revision = "2026-10-31.1-flight-phase-goto-speed-baro-pressure-gyro-samples";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-goto-speed-baro-pressure-gyro-samples";
 #elif defined(HAKO_ENABLE_GOTO_SPEED_LIMIT) && defined(HAKO_ENABLE_SENSOR_MODEL_V2)
-    constexpr const char* expected_revision = "2026-10-31.1-flight-phase-goto-speed-baro-pressure";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-goto-speed-baro-pressure";
 #elif defined(HAKO_ENABLE_GOTO_SPEED_LIMIT) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-    constexpr const char* expected_revision = "2026-10-22.1-flight-phase-goto-speed-gyro-samples";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-goto-speed-gyro-samples";
 #elif defined(HAKO_ENABLE_GOTO_SPEED_LIMIT)
-    constexpr const char* expected_revision = "2026-10-22.1-flight-phase-goto-speed";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-goto-speed";
 #elif defined(HAKO_ENABLE_SENSOR_MODEL_V2) && defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-    constexpr const char* expected_revision = "2026-10-31.1-flight-phase-baro-pressure-gyro-samples";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-baro-pressure-gyro-samples";
 #elif defined(HAKO_ENABLE_SENSOR_MODEL_V2)
-    constexpr const char* expected_revision = "2026-10-31.1-flight-phase-baro-pressure";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-baro-pressure";
 #elif defined(HAKO_ENABLE_GYRO_SAMPLE_INPUT)
-    constexpr const char* expected_revision = "2026-10-11.1-flight-phase-gyro-samples";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min-gyro-samples";
 #else
-    constexpr const char* expected_revision = "2026-10-11.1-flight-phase";
+    constexpr const char* expected_revision = "2026-12-17.1-flight-phase-supervisor-motor-state-range-min";
 #endif
     if (std::string(plugin::kInterfaceRevision) != expected_revision) {
         std::cerr << "sensor data type names must not change the interface revision\n";

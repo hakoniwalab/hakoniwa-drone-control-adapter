@@ -83,6 +83,11 @@ That policy is not itself a controller backend.
 It exists to describe how allocator status should be interpreted before the
 next rate-control step.
 
+`IFlightSupervisor` is not a controller backend either.
+It watches the flight and decides the flight mode (hold, land, descend and so
+on) the autopilot's way. The host makes the targets of that mode. An adapter
+may leave it out.
+
 This repository also carries adapter-side shared test sources that can be
 concretized by backend repositories.
 
@@ -124,6 +129,8 @@ Header:
 - `include/hakoniwa/drone/control_adapter/position_control_3d_backend.hpp`
 - `include/hakoniwa/drone/control_adapter/control_allocation_backend.hpp`
 - `include/hakoniwa/drone/control_adapter/allocation_feedback_policy.hpp`
+- `include/hakoniwa/drone/control_adapter/flight_supervisor.hpp`
+- `include/hakoniwa/drone/control_adapter/ekf_adapter.hpp`
 
 Key design points:
 
@@ -156,8 +163,20 @@ Key design points:
 - allocation-feedback policy input includes allocation status only
 - allocation-feedback policy output is a `RateControlSaturation` object for the
   next rate-control step
+- EKF IMU input includes the timestamp, acceleration and angular rate, and
+  `accel_clipping` (three boolean marks in sensor-axis order x, y, z, indicating
+  any clipping since the previous IMU push, all false by default)
+- flight-supervisor input is the time, the requested mode, the manual-control
+  availability and the EKF estimate with its validity
+- flight-supervisor output is the active flight mode with its reason; thresholds
+  and waiting times stay inside the adapter
 
 Current contract note:
+
+- the plugin ABI version is 2, reflecting the added `EkfImuInput::accel_clipping`
+  member and the optional `EkfEstimatedState::bad_acc_clipping` and
+  `EkfEstimatedState::bad_acc_vertical` members. Hosts and plugins must be rebuilt
+  against the same interface headers.
 
 - the altitude interface now carries both a simple local vertical state and
   the additional attitude/body-velocity context needed by the current

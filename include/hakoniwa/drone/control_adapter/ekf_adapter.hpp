@@ -3,6 +3,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <stdexcept>
 
 namespace hakoniwa::drone::control_adapter {
 
@@ -16,6 +17,9 @@ struct EkfImuInput {
     double xgyro_rad_s{0.0};
     double ygyro_rad_s{0.0};
     double zgyro_rad_s{0.0};
+
+    // Sensor axes x, y, z: any accelerometer sample clipped since the previous IMU push.
+    std::array<bool, 3> accel_clipping{};
 };
 
 struct EkfMagInput {
@@ -63,6 +67,14 @@ struct EkfHilGpsInput {
     double sacc_mps{0.5};
 };
 
+struct EkfRangeInput {
+    std::uint64_t time_usec{0};
+    double distance_m{0.0};  // Along the sensor axis, before tilt correction.
+    int quality_percent{-1};  // 0 is invalid, -1 is unknown.
+    double min_distance_m{0.0};
+    double max_distance_m{0.0};
+};
+
 struct EkfAdapterConfig {
     struct Px4EkfParams {
         std::optional<int> ekf2_gps_ctrl{};
@@ -88,6 +100,20 @@ struct EkfAdapterConfig {
         std::optional<double> ekf2_hdg_gate{};
         std::optional<double> ekf2_mag_noise{};
         std::optional<double> ekf2_mag_gate{};
+        std::optional<int> ekf2_rng_ctrl{};
+        std::optional<double> ekf2_rng_delay{};
+        std::optional<double> ekf2_rng_noise{};
+        std::optional<double> ekf2_rng_gate{};
+        std::optional<double> ekf2_rng_qlty_t{};
+        std::optional<double> ekf2_rng_k_gate{};
+        std::optional<double> ekf2_rng_sfe{};
+        std::optional<double> ekf2_rng_a_hmax{};
+        std::optional<double> ekf2_rng_a_vmax{};
+        std::optional<double> ekf2_rng_pos_x{};
+        std::optional<double> ekf2_rng_pos_y{};
+        std::optional<double> ekf2_rng_pos_z{};
+        std::optional<double> ekf2_rng_fog{};
+        std::optional<double> ekf2_min_rng{};
     };
 
     double mag_declination_deg{0.0};
@@ -123,6 +149,12 @@ struct EkfEstimatedState {
     double vertical_velocity_innovation_test_ratio{0.0};
     double horizontal_position_innovation_test_ratio{0.0};
     double vertical_position_innovation_test_ratio{0.0};
+
+    std::optional<bool> range_hgt_fused{};  // Present when the backend reports range height aiding.
+
+    // Present when the backend reports the EKF2 fault flags.
+    std::optional<bool> bad_acc_clipping{};
+    std::optional<bool> bad_acc_vertical{};
 };
 
 /**
@@ -155,6 +187,13 @@ public:
     virtual void update() = 0;
 
     virtual EkfEstimatedState get_estimated_state() const = 0;
+
+    virtual bool supports_range() const { return false; }
+    // Push each new sample once. Sensor loss is represented by no calls.
+    virtual void push_range(const EkfRangeInput&)
+    {
+        throw std::logic_error("EKF adapter does not support range input");
+    }
 };
 
 }  // namespace hakoniwa::drone::control_adapter

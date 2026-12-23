@@ -35,6 +35,9 @@ enum class FlightPhase : std::uint8_t {
     Normal = 0,   // hold / move to the target
     Takeoff = 1,  // the target is the takeoff point above the vehicle
     Landing = 2,  // descend at the autopilot's landing speed; the target gives the horizontal position
+    Descend = 3,  // descend without a horizontal position: the backend uses neither the target position
+                  // (x and y may be NaN) nor the horizontal position and velocity of the state.
+                  // A backend that cannot do it throws: it must not fly it as another phase
 };
 
 struct PositionControl3DPositionInput {
